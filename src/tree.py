@@ -18,12 +18,12 @@ class tree:
 			return tree_node(tree.id_counter, name, week, day, interval)
 
 		compare_result = root.compare(week, day, interval)
-		if compare_result == 1:
+		if compare_result == tree_node.compare_result.GREATER:
 			root.left = self._insert(root.left, name, week, day, interval)
-		elif compare_result == -1:
+		elif compare_result == tree_node.compare_result.LESS:
 			root.right = self._insert(root.right, name, week, day, interval)
 		else:
-			raise ValueError("conflict.")
+			raise ValueError(f"conflict: \"{root.name}\".")
 
 		return root
 
@@ -55,9 +55,9 @@ class tree:
 			raise LookupError("reservation not found.")
 
 		compare_result = root.compare(week, day, interval)
-		if compare_result == 1:
+		if compare_result == tree_node.compare_result.GREATER:
 			root.left = self._delete(root.left, week, day, interval)
-		elif compare_result == -1:
+		elif compare_result == tree_node.compare_result.LESS:
 			root.right = self._delete(root.right, week, day, interval)
 		elif root.left == root.right:
 			return None

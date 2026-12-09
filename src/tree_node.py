@@ -33,19 +33,21 @@ class tree_node:
 		self.day = day
 		self.interval = interval
 
-	# 1 = greater
-	# 0 = equal
-	# -1 = less
-	def compare(self, week: Week, day: Day, interval: interval):
+	class compare_result(Enum):
+		GREATER = 1
+		EQUAL = 2
+		LESS = 3
+		
+	def compare(self, week: Week, day: Day, interval: interval) -> compare_result:
 		if self.week.value > week.value:
-			return 1
+			return self.compare_result.GREATER
 		elif self.week.value < week.value:
-			return -1
+			return self.compare_result.LESS
 		elif self.day.value > day.value:
-			return 1
+			return self.compare_result.GREATER
 		elif self.day.value < day.value:
-			return -1
+			return self.compare_result.LESS
 		elif self.interval > interval:
-			return 1
+			return self.compare_result.GREATER
 		else:
-			return 0
+			return self.compare_result.EQUAL
