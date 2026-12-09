@@ -8,14 +8,21 @@ class interval:
 		if (self._end <= self._start):
 			raise ValueError(f"incorrect interval: [{str(self)}]")
 
+	class comparison_result(Enum):
+		AFTER = 1
+		SAME = 2
+		BEFORE = 3
+		OVERLAP = 4
+
+	def compare(self, other: interval) -> interval.comparison_result:
+		if self._start >= other._end:
+			return self.comparison_result.AFTER
+		elif self._start == other._start and self._end == other._end:
+			return self.comparison_result.SAME
+		elif self._end < other._start:
+			return self.comparison_result.BEFORE
+		else:
+			return self.comparison_result.OVERLAP
+
 	def __str__(self) -> str:
 		return f"{self._start.strftime("%H:%M")}-{self._end.strftime("%H:%M")}"
-
-	def __eq__(self, other):
-		return self._start < other._end and self._end >= other._start
-
-	def __gt__(self, other):
-		return self._start >= other._end
-
-	def __lt__(self, other):
-		return self._end < other._start
