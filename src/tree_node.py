@@ -24,17 +24,17 @@ class Day(Enum):
 class tree_node:
 
 	def __init__(self, id: int, name: str, week: Week, day: Day, interval: interval) -> None:
-		self.left: tree_node = None
-		self.right: tree_node = None
+		self.left: tree_node | None = None
+		self.right: tree_node | None = None
 
-		self.id = id
-		self.name = name
+		self.id: int = id
+		self.name: str = name
 
-		self.week = week
-		self.day = day
-		self.interval = interval
+		self.week: Week  = week
+		self.day: Day = day
+		self.interval: interval = interval
 
-		self._height = 1
+		self._height: int = 1
 
 	class comparison_result(Enum):
 		AFTER = 1
@@ -63,7 +63,7 @@ class tree_node:
 				return self.comparison_result.OVERLAP
 
 	@staticmethod
-	def _height(node: tree_node) -> int:
+	def _height(node: tree_node | None) -> int:
 		if node is None:
 			return 0
 		return node.height
@@ -108,3 +108,6 @@ class tree_node:
 			return tree_node._rotate_node_left(node)
 
 		return node
+
+	def __str__(self) -> str:
+		return f"ID {self.id} \"{self.name}\" week {self.week.value} {self.day.name.lower} [{str(interval)}]"
