@@ -8,6 +8,14 @@ class interval:
 		if (self._end <= self._start):
 			raise ValueError(f"incorrect interval: [{str(self)}]")
 
+	@property
+	def start(self) -> time:
+		return self._start
+
+	@property
+	def end(self) -> time:
+		return self._end
+
 	class comparison_result(Enum):
 		AFTER = 1
 		SAME = 2
