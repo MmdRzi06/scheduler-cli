@@ -106,3 +106,15 @@ class tree:
 
 		fill_list(self._root)
 		return reservation_list
+
+	def get_nodes(self) -> list[tree_node]:
+		nodes = []
+
+		def fill_list(root: tree_node | None) -> None:
+			if root is not None:
+				fill_list(root.left)
+				nodes.append(root)
+				fill_list(root.right)
+
+		fill_list(self.root)
+		return nodes
