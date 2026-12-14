@@ -23,13 +23,13 @@ class container:
 
 		del self._trees[room_name]
 
-	def find_room(self, room_name: str) -> bool:
+	def find_room(self, room_name: str) -> None:
 		if room_name in self._trees:
 			print(f"room \"{room_name}\" found.")
 		else:
 			print(f"room \"{room_name}\" not found.")
 
-	def print_rooms(self) -> list[str]:
+	def print_rooms(self) -> None:
 		for room_name in self._trees:
 			print(room_name)
 
