@@ -1,6 +1,8 @@
 from tree import tree
 from tree_node import tree_node, Week, Day
 from interval import interval
+from min_heap import min_heap
+import argparse
 
 class container:
 	def __init__(self):
@@ -27,9 +29,9 @@ class container:
 		else:
 			print(f"room \"{room_name}\" not found.")
 
-	def list_rooms(self) -> list[str]:
-		for room in self._trees:
-			print(room)
+	def print_rooms(self) -> list[str]:
+		for room_name in self._trees:
+			print(room_name)
 
 	def add_reservation(self, room_name: str, name: str, week: Week, day: Day, interval: interval) -> None:
 		self._check_room(room_name)
@@ -58,7 +60,7 @@ class container:
 
 	# room_name == None -> print all reservations.
 	# room_name != None -> print only the reservations of the specified room.
-	def list_reservations(self, room_name: str | None = None) -> None:
+	def print_reservations(self, room_name: str | None = None) -> None:
 		if room_name is not None:
 			for reservation_str in self._trees[room_name].get_reservations():
 				print(reservation_str)
@@ -70,4 +72,47 @@ class container:
 					for reservation_str in reservation_list:
 						print(f"\t{reservation_str}")
 				else:
-					print("\tno reservations")
+					print("\tno reservations.")
+
+	def print_peak_occupancy(self) -> None:
+		nodes = []
+
+		for room in self._trees.values():
+			nodes += room.get_nodes()
+
+		nodes.sort(key=lambda node: (node.week.value, node.day.value, node.interval.start))
+
+		heap = min_heap()
+		max_num_rooms = 0
+		best_node = None
+
+		for node in nodes:
+			week = node.week.value
+			day = node.day.value
+
+			while not heap.empty() and heap.min() <= (week, day, node.interval.start):
+				heap.extract_min()
+
+			heap.insert((week, day, node.interval.start))
+
+			if len(heap) >= max_num_rooms:
+				max_num_rooms = len(heap)
+				best_node = node
+
+		if best_node is None:
+			print("no reservations.")
+		else:
+			print(f"{max_num_rooms} rooms, week {node.week.value} {node.day.name.lower()} at {node.interval.start.strftime("%H:%M")}")			
+
+	def print_conflicting_reservations(self, room_name: str, week: Week, day: Day, interval: interval) -> None:
+		if room_name not in self._trees:
+			print(f"room \"{room_name}\" not found.")
+
+		conflicts = self._trees[room_name].get_conflicting_reservations()
+
+		if not conflicts:
+			print("no conflicting reservations found.")
+		else:
+			print("conflicts:")
+			for conflict in conflicts:
+				print(f"\tc{conflict}")
