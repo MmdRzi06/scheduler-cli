@@ -17,9 +17,9 @@ class tree:
 				return tree_node(tree.id_counter, name, week, day, interval)
 
 			comparison_result = root.compare(week, day, interval)
-			if comparison_result == tree_node.comparison_result.AFTER:
+			if comparison_result == tree_node.comparison_result.BEFORE:
 				root.left = self._insert(root.left, name, week, day, interval)
-			elif comparison_result == tree_node.comparison_result.BEFORE:
+			elif comparison_result == tree_node.comparison_result.AFTER:
 				root.right = self._insert(root.right, name, week, day, interval)
 			else:
 				raise ValueError(f"conflict: \"{root.name}\" at [{str(root.interval)}].")
@@ -68,9 +68,9 @@ class tree:
 			comparison_result = root.compare(week, day, interval)
 			if comparison_result == tree_node.comparison_result.OVERLAP:
 				raise LookupError("reservation not found.")
-			elif comparison_result == tree_node.comparison_result.AFTER:
-				root.left = self._delete(root.left, week, day, interval)
 			elif comparison_result == tree_node.comparison_result.BEFORE:
+				root.left = self._delete(root.left, week, day, interval)
+			elif comparison_result == tree_node.comparison_result.AFTER:
 				root.right = self._delete(root.right, week, day, interval)
 			elif comparison_result == tree_node.comparison_result.SAME:
 				if root.left in None and root.right is None:
@@ -118,3 +118,28 @@ class tree:
 
 		fill_list(self.root)
 		return nodes
+
+	def get_conflicting_reservations(self, week: Week, day: Day, interval: interval) -> list[str]:
+		conflicts = []
+
+		def fill_list(root: tree_node | None) -> None:
+			if root is None:
+				return
+			comparison_result = root.compare(week, day, interval)
+			if comparison_result == tree_node.comparison_result.SAME:
+				conflicts.append(str(root))
+				return
+			elif comparison_result == tree_node.comparison_result.OVERLAP:
+				conflicts.append(str(root))
+				if root.interval.start > interval.start:
+					fill_list(root.left)
+				if root.interval.end < interval.end:
+					fill_list(root.right)
+			elif comparison_result == tree_node.comparison_result.AFTER:
+				fill_list(root.right)
+			else:
+				fill_list(root.left)
+
+		fill_list(self._root)
+		return conflicts
+	
