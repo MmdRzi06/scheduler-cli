@@ -51,3 +51,6 @@ class min_heap:
 
 	def min(self):
 		return self._items[0]
+
+	def empty(self) -> bool:
+		return not self._items
