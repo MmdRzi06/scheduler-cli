@@ -62,15 +62,15 @@ class container:
 	# room_name != None -> print only the reservations of the specified room.
 	def print_reservations(self, room_name: str | None = None) -> None:
 		if room_name is not None:
-			for reservation_str in self._trees[room_name].get_reservations():
-				print(reservation_str)
+			for node in self._trees[room_name].get_nodes():
+				print(str(node))
 		else:
 			for room in self._trees.values():
 				print(f"{room.name}:")
-				reservation_list = room.get_reservations()
-				if reservation_list:
-					for reservation_str in reservation_list:
-						print(f"\t{reservation_str}")
+				nodes = room.get_nodes()
+				if nodes:
+					for node in nodes:
+						print(f"\t{str(node)}")
 				else:
 					print("\tno reservations.")
 
@@ -108,11 +108,11 @@ class container:
 		if room_name not in self._trees:
 			print(f"room \"{room_name}\" not found.")
 
-		conflicts = self._trees[room_name].get_conflicting_reservations()
+		conflicting_nodes = self._trees[room_name].get_conflicting_nodes()
 
-		if not conflicts:
+		if not conflicting_nodes:
 			print("no conflicting reservations found.")
 		else:
 			print("conflicts:")
-			for conflicting_node in conflicts:
+			for conflicting_node in conflicting_nodes:
 				print(f"\tc{str(conflicting_node)}")

@@ -95,18 +95,6 @@ class tree:
 
 		self._root = _delete(self._root, week, day, interval)
 
-	def get_reservations(self) -> list[str]:
-		reservation_list = []
-
-		def fill_list(root: tree_node | None) -> None:
-			if root is not None:
-				fill_list(root.left)
-				reservation_list.append(str(root))
-				fill_list(root.right)
-
-		fill_list(self._root)
-		return reservation_list
-
 	def get_nodes(self) -> list[tree_node]:
 		nodes = []
 
@@ -119,7 +107,7 @@ class tree:
 		fill_list(self.root)
 		return nodes
 
-	def get_conflicting_reservations(self, week: Week, day: Day, interval: interval) -> list[tree_node]:
+	def get_conflicting_nodes(self, week: Week, day: Day, interval: interval) -> list[tree_node]:
 		conflicts = []
 
 		def fill_list(root: tree_node | None) -> None:
