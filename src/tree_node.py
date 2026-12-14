@@ -44,15 +44,15 @@ class tree_node:
 
 	def compare(self, week: Week, day: Day, interval: interval) -> tree_node.comparison_result:
 		if self.week.value > week.value:
-			return self.comparison_result.AFTER
+			return self.comparison_result.BEFORE
 		elif self.week.value < week.value:
-			return self.comparison_result.BEFORE
-		elif self.day.value > day.value:
 			return self.comparison_result.AFTER
-		elif self.day.value < day.value:
+		elif self.day.value > day.value:
 			return self.comparison_result.BEFORE
+		elif self.day.value < day.value:
+			return self.comparison_result.AFTER
 		else:
-			interval_comp_result = self.compare(interval)
+			interval_comp_result = self.interval.compare(interval)
 			if interval_comp_result == interval.comparison_result.AFTER:
 				return self.comparison_result.AFTER
 			elif interval_comp_result == interval.comparison_result.SAME:

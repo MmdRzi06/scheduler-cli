@@ -24,11 +24,11 @@ class interval:
 
 	def compare(self, other: interval) -> interval.comparison_result:
 		if self._start >= other._end:
-			return self.comparison_result.AFTER
+			return self.comparison_result.BEFORE
 		elif self._start == other._start and self._end == other._end:
 			return self.comparison_result.SAME
 		elif self._end < other._start:
-			return self.comparison_result.BEFORE
+			return self.comparison_result.AFTER
 		else:
 			return self.comparison_result.OVERLAP
 
