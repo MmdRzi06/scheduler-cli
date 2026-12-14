@@ -119,7 +119,7 @@ class tree:
 		fill_list(self.root)
 		return nodes
 
-	def get_conflicting_reservations(self, week: Week, day: Day, interval: interval) -> list[str]:
+	def get_conflicting_reservations(self, week: Week, day: Day, interval: interval) -> list[tree_node]:
 		conflicts = []
 
 		def fill_list(root: tree_node | None) -> None:
@@ -127,10 +127,10 @@ class tree:
 				return
 			comparison_result = root.compare(week, day, interval)
 			if comparison_result == tree_node.comparison_result.SAME:
-				conflicts.append(str(root))
+				conflicts.append(root)
 				return
 			elif comparison_result == tree_node.comparison_result.OVERLAP:
-				conflicts.append(str(root))
+				conflicts.append(root)
 				if root.interval.start > interval.start:
 					fill_list(root.left)
 				if root.interval.end < interval.end:

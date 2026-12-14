@@ -114,5 +114,5 @@ class container:
 			print("no conflicting reservations found.")
 		else:
 			print("conflicts:")
-			for conflict in conflicts:
-				print(f"\tc{conflict}")
+			for conflicting_node in conflicts:
+				print(f"\tc{str(conflicting_node)}")
