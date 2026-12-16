@@ -60,6 +60,30 @@ class tree:
 		self.delete(node.week, node.day, node.window)
 		return True, node_str
 
+	# returns all nodes with the specified name
+	def find_by_name(self, name: str) -> list[tree_node]:
+		nodes = []
+
+		def fill_list(root: tree_node | None) -> None:
+			if root is not None:
+				fill_list(root.left)
+				if root.name == name:
+					nodes.append(root)
+				fill_list(root.right)
+
+		fill_list(self._root)
+		return nodes
+	# deletes all nodes with the specified name and returns their string representations
+	def delete_by_name(self, name: str) -> list[str]:
+		nodes = self.find_by_name(name)
+		node_strs = []
+
+		for node in nodes:
+			node_strs.append(str(node))
+			self.delete(node.week, node.day, node.window)
+
+		return node_strs
+
 	def delete(self, week: Week, day: Day, window: interval) -> None:
 		
 		def _delete(root: tree_node | None, week: Week, day: Day, window: interval) -> tree_node:
