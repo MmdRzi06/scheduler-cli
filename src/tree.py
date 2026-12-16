@@ -73,6 +73,7 @@ class tree:
 
 		fill_list(self._root)
 		return nodes
+	
 	# deletes all nodes with the specified name and returns their string representations
 	def delete_by_name(self, name: str) -> list[str]:
 		nodes = self.find_by_name(name)
