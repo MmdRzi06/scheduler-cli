@@ -116,3 +116,13 @@ class container:
 			print("conflicts:")
 			for conflicting_node in conflicting_nodes:
 				print(f"\t{str(conflicting_node)}")
+
+	def print_earliest_free_window(self, room_name: str, week: Week, day: Day, window: interval, duration_min: int) -> None:
+		self._check_room(room_name)
+
+		window = self._trees[room_name].get_earliest_free_window(week, day, window, duration_min)
+
+		if window is not None:
+			print(f"[{str(window)}]")
+		else:
+			print("no time window found.")
