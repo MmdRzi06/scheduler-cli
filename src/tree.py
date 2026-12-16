@@ -1,5 +1,6 @@
 from tree_node import tree_node, Week, Day
 from interval import interval
+from datetime import time
 
 
 class tree:
@@ -107,21 +108,21 @@ class tree:
 		fill_list(self.root)
 		return nodes
 
-	def get_conflicting_nodes(self, week: Week, day: Day, interval: interval) -> list[tree_node]:
+	def get_conflicting_nodes(self, week: Week, day: Day, window: interval) -> list[tree_node]:
 		conflicts = []
 
 		def fill_list(root: tree_node | None) -> None:
 			if root is None:
 				return
-			comparison_result = root.compare(week, day, interval)
+			comparison_result = root.compare(week, day, window)
 			if comparison_result == tree_node.comparison_result.SAME:
 				conflicts.append(root)
 				return
 			elif comparison_result == tree_node.comparison_result.OVERLAP:
 				conflicts.append(root)
-				if root.interval.start > interval.start:
+				if root.interval.start > window.start:
 					fill_list(root.left)
-				if root.interval.end < interval.end:
+				if root.interval.end < window.end:
 					fill_list(root.right)
 			elif comparison_result == tree_node.comparison_result.AFTER:
 				fill_list(root.right)
@@ -130,4 +131,42 @@ class tree:
 
 		fill_list(self._root)
 		return conflicts
-	
+
+	def get_earliest_free_interval(self, week: Week, day: Day, window: interval, duration_min: int) -> interval | None:
+		def minutes_between(start: time, end: time) -> int:
+				return (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute)
+		
+		def add_minutes(t: time, minutes: int) -> time:
+			total = t.hour * 60 + t.minute + minutes
+			result_hr = total // 60
+			result_min =  total % 60
+			return time(result_hr, result_min)
+
+		if minutes_between(window.start, window.end) < duration_min:
+			raise ValueError("the window is too short.")
+		
+		conflicting_nodes = self.get_conflicting_nodes(week, day, window)
+		if not conflicting_nodes:
+			end_time = add_minutes(window.start, duration_min)
+			return interval(window.start.hour, window.start.minute, end_time.hour, end_time.minute)
+
+		start = window.start
+		end = conflicting_nodes[0].interval.start
+
+		for i in range(len(conflicting_nodes)):
+			if minutes_between(start, end) >= duration_min:
+				end_time = add_minutes(start, duration_min)
+				return interval(start.hour, start.minute , end_time.hour, end_time.minute)
+			
+			start = conflicting_nodes[i].interval.end
+
+			if i != len(conflicting_nodes) - 1:
+				end = conflicting_nodes[i + 1].interval.start
+			else:
+				end = window.end
+
+		if minutes_between(start, window.end) >= duration_min:
+			end_time = add_minutes(start, duration_min)
+			return interval(start.hour, start.minute, end_time.hour, end_time.minute)
+
+		return None
