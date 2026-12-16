@@ -26,7 +26,7 @@ def find_room(room_name: str) -> None:
 	else:
 		print(f"room \"{room_name}\" not found.")
 
-def print_rooms(self) -> None:
+def print_rooms() -> None:
 	for room_name in _trees:
 		print(room_name)
 
@@ -72,7 +72,7 @@ def print_reservations(room_name: str | None = None) -> None:
 			else:
 				print("\tno reservations.")
 
-def print_peak_occupancy(self) -> None:
+def print_peak_occupancy() -> None:
 	nodes = []
 
 	for room in _trees.values():
