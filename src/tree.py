@@ -23,7 +23,7 @@ class tree:
 			elif comparison_result == tree_node.comparison_result.AFTER:
 				root.right = self._insert(root.right, name, week, day, window)
 			else:
-				raise ValueError(f"conflict: \"{root.name}\" at [{str(root.interval)}].")
+				raise ValueError(f"conflict: \"{root.name}\" at [{str(root.window)}].")
 
 			return tree_node.rebalance(root)
 
@@ -57,7 +57,7 @@ class tree:
 
 		node_str = str(node)
 
-		self.delete(node.week, node.day, node.interval)
+		self.delete(node.week, node.day, node.window)
 		return True, node_str
 
 	def delete(self, week: Week, day: Day, window: interval) -> None:
@@ -120,9 +120,9 @@ class tree:
 				return
 			elif comparison_result == tree_node.comparison_result.OVERLAP:
 				conflicts.append(root)
-				if root.interval.start > window.start:
+				if root.window.start > window.start:
 					fill_list(root.left)
-				if root.interval.end < window.end:
+				if root.window.end < window.end:
 					fill_list(root.right)
 			elif comparison_result == tree_node.comparison_result.AFTER:
 				fill_list(root.right)
@@ -132,7 +132,7 @@ class tree:
 		fill_list(self._root)
 		return conflicts
 
-	def get_earliest_free_interval(self, week: Week, day: Day, window: interval, duration_min: int) -> interval | None:
+	def get_earliest_free_window(self, week: Week, day: Day, window: interval, duration_min: int) -> interval | None:
 		def minutes_between(start: time, end: time) -> int:
 				return (end.hour * 60 + end.minute) - (start.hour * 60 + start.minute)
 		
@@ -151,17 +151,17 @@ class tree:
 			return interval(window.start.hour, window.start.minute, end_time.hour, end_time.minute)
 
 		start = window.start
-		end = conflicting_nodes[0].interval.start
+		end = conflicting_nodes[0].window.start
 
 		for i in range(len(conflicting_nodes)):
 			if minutes_between(start, end) >= duration_min:
 				end_time = add_minutes(start, duration_min)
 				return interval(start.hour, start.minute , end_time.hour, end_time.minute)
 			
-			start = conflicting_nodes[i].interval.end
+			start = conflicting_nodes[i].window.end
 
 			if i != len(conflicting_nodes) - 1:
-				end = conflicting_nodes[i + 1].interval.start
+				end = conflicting_nodes[i + 1].window.start
 			else:
 				end = window.end
 

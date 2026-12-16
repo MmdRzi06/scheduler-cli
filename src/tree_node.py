@@ -32,7 +32,7 @@ class tree_node:
 
 		self.week: Week  = week
 		self.day: Day = day
-		self.interval: interval = window
+		self.window: interval = window
 
 		self._height: int = 1
 
@@ -52,7 +52,7 @@ class tree_node:
 		elif self.day.value < day.value:
 			return self.comparison_result.AFTER
 		else:
-			interval_comp_result = self.interval.compare(window)
+			interval_comp_result = self.window.compare(window)
 			if interval_comp_result == interval.comparison_result.AFTER:
 				return self.comparison_result.AFTER
 			elif interval_comp_result == interval.comparison_result.SAME:

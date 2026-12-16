@@ -80,7 +80,7 @@ class container:
 		for room in self._trees.values():
 			nodes += room.get_nodes()
 
-		nodes.sort(key=lambda node: (node.week.value, node.day.value, node.interval.start))
+		nodes.sort(key=lambda node: (node.week.value, node.day.value, node.window.start))
 
 		heap = min_heap()
 		max_num_rooms = 0
@@ -90,10 +90,10 @@ class container:
 			week = node.week.value
 			day = node.day.value
 
-			while not heap.empty() and heap.min() <= (week, day, node.interval.start):
+			while not heap.empty() and heap.min() <= (week, day, node.window.start):
 				heap.extract_min()
 
-			heap.insert((week, day, node.interval.start))
+			heap.insert((week, day, node.window.start))
 
 			if len(heap) >= max_num_rooms:
 				max_num_rooms = len(heap)
@@ -102,7 +102,7 @@ class container:
 		if best_node is None:
 			print("no reservations.")
 		else:
-			print(f"{max_num_rooms} rooms, week {node.week.value} {node.day.name.lower()} at {node.interval.start.strftime("%H:%M")}")			
+			print(f"{max_num_rooms} rooms, week {node.week.value} {node.day.name.lower()} at {node.window.start.strftime("%H:%M")}")			
 
 	def print_conflicting_reservations(self, room_name: str, week: Week, day: Day, window: interval) -> None:
 		if room_name not in self._trees:
