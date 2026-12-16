@@ -62,6 +62,7 @@ class container:
 	# room_name != None -> print only the reservations of the specified room.
 	def print_reservations(self, room_name: str | None = None) -> None:
 		if room_name is not None:
+			self._check_room(room_name)
 			for node in self._trees[room_name].get_nodes():
 				print(str(node))
 		else:
@@ -105,8 +106,7 @@ class container:
 			print(f"{max_num_rooms} rooms, week {node.week.value} {node.day.name.lower()} at {node.window.start.strftime("%H:%M")}")			
 
 	def print_conflicting_reservations(self, room_name: str, week: Week, day: Day, window: interval) -> None:
-		if room_name not in self._trees:
-			print(f"room \"{room_name}\" not found.")
+		self._check_room(room_name)
 
 		conflicting_nodes = self._trees[room_name].get_conflicting_nodes(week, day, window)
 
