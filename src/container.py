@@ -46,14 +46,60 @@ def add_reservation_weekly(room_name: str, name: str, day: Day, window: interval
 	for week in Week:
 		_trees[room_name].insert(name, week, day, window)
 
+def find_reservation_by_id(reservation_id: int) -> None:
+	for room_name, room in _trees.items():
+		node = room.find_by_id(reservation_id)
+		if node is not None:
+			print(f"reservation found (room \"{room_name}):\n\t{node}")
+			return
+
+	raise LookupError(f"reservation with ID {id} not found.")
+
 def remove_reservation_by_id(reservation_id: int) -> None:
 	for room_name, room in _trees.items():
 		node_str = room.delete_by_id(reservation_id)
 		if node_str is not None:
-			print(f"reservation removed successfully from room {room_name}):\n\t{node_str}")
+			print(f"reservation removed successfully (room \"{room_name}\"):\n\t{node_str}")
 			return
 
 	raise LookupError(f"reservation with ID {id} not found.")
+
+def find_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
+	if room_name is not None:
+		nodes = _trees[room_name].find_by_name(reservation_name)
+		if nodes:
+			for node in nodes:
+				print(node)
+		else:
+			print(f"no reservations with name \"{reservation_name}\" found in room \"{room_name}\"")
+	else:
+		for room in _trees.values():
+			print(f"room \"{room.name}\":")
+			nodes = room.find_by_name(reservation_name)
+			if nodes:
+				for node in nodes:
+					print(f"\t{node}")
+			else:
+				print(f"\tno reservations found with the name \"{reservation_name}\".")
+
+def remove_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
+	if room_name is not None:
+		node_strs = _trees[room_name].delete_by_name(reservation_name)
+		if node_strs:
+			print("removed reservations:")
+			for node_str in node_strs:
+				print(f"\t{node_str}")
+		else:
+			print(f"no reservations with name \"{reservation_name}\" found in room \"{room_name}\"")
+	else:
+		for room in _trees.values():
+			print(f"room \"{room.name}\":")
+			node_strs = room.delete_by_name(reservation_name)
+			if node_strs: 
+				for node_str in node_strs:
+					print(f"\t{node_str}")
+			else:
+				print(f"\tno reservations found with the name \"{reservation_name}\".")
 
 # room_name == None -> print all reservations.
 # room_name != None -> print only the reservations of the specified room.
@@ -61,14 +107,14 @@ def print_reservations(room_name: str | None = None) -> None:
 	if room_name is not None:
 		_check_room(room_name)
 		for node in _trees[room_name].get_nodes():
-			print(str(node))
+			print(node)
 	else:
 		for room in _trees.values():
 			print(f"{room.name}:")
 			nodes = room.get_nodes()
 			if nodes:
 				for node in nodes:
-					print(f"\t{str(node)}")
+					print(f"\t{node}")
 			else:
 				print("\tno reservations.")
 
@@ -112,7 +158,7 @@ def print_conflicting_reservations(room_name: str, week: Week, day: Day, window:
 	else:
 		print("conflicts:")
 		for conflicting_node in conflicting_nodes:
-			print(f"\t{str(conflicting_node)}")
+			print(f"\t{conflicting_node}")
 
 def print_earliest_free_window(room_name: str, week: Week, day: Day, window: interval, duration_min: int) -> None:
 	_check_room(room_name)
@@ -120,6 +166,6 @@ def print_earliest_free_window(room_name: str, week: Week, day: Day, window: int
 	window = _trees[room_name].get_earliest_free_window(week, day, window, duration_min)
 
 	if window is not None:
-		print(f"[{str(window)}]")
+		print(f"[{window}]")
 	else:
 		print("no time window found.")
