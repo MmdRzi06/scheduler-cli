@@ -23,7 +23,7 @@ class Day(Enum):
 
 class tree_node:
 
-	def __init__(self, id: int, name: str, week: Week, day: Day, interval: interval) -> None:
+	def __init__(self, id: int, name: str, week: Week, day: Day, window: interval) -> None:
 		self.left: tree_node | None = None
 		self.right: tree_node | None = None
 
@@ -32,7 +32,7 @@ class tree_node:
 
 		self.week: Week  = week
 		self.day: Day = day
-		self.interval: interval = interval
+		self.interval: interval = window
 
 		self._height: int = 1
 
@@ -42,7 +42,7 @@ class tree_node:
 		BEFORE = 3
 		OVERLAP = 4
 
-	def compare(self, week: Week, day: Day, interval: interval) -> tree_node.comparison_result:
+	def compare(self, week: Week, day: Day, window: interval) -> tree_node.comparison_result:
 		if self.week.value > week.value:
 			return self.comparison_result.BEFORE
 		elif self.week.value < week.value:
@@ -52,7 +52,7 @@ class tree_node:
 		elif self.day.value < day.value:
 			return self.comparison_result.AFTER
 		else:
-			interval_comp_result = self.interval.compare(interval)
+			interval_comp_result = self.interval.compare(window)
 			if interval_comp_result == interval.comparison_result.AFTER:
 				return self.comparison_result.AFTER
 			elif interval_comp_result == interval.comparison_result.SAME:

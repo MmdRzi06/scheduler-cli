@@ -10,24 +10,24 @@ class tree:
 		self._root: tree_node | None = None
 		self.name: str = name
 
-	def insert(self, name: str, week: Week, day: Day, interval: interval) -> None:
+	def insert(self, name: str, week: Week, day: Day, window: interval) -> None:
 
-		def _insert(root: tree_node | None, name: str, week: Week, day: Day, interval: interval) -> tree_node:
+		def _insert(root: tree_node | None, name: str, week: Week, day: Day, window: interval) -> tree_node:
 			if root is None:
 				tree.id_counter += 1
-				return tree_node(tree.id_counter, name, week, day, interval)
+				return tree_node(tree.id_counter, name, week, day, window)
 
-			comparison_result = root.compare(week, day, interval)
+			comparison_result = root.compare(week, day, window)
 			if comparison_result == tree_node.comparison_result.BEFORE:
-				root.left = self._insert(root.left, name, week, day, interval)
+				root.left = self._insert(root.left, name, week, day, window)
 			elif comparison_result == tree_node.comparison_result.AFTER:
-				root.right = self._insert(root.right, name, week, day, interval)
+				root.right = self._insert(root.right, name, week, day, window)
 			else:
 				raise ValueError(f"conflict: \"{root.name}\" at [{str(root.interval)}].")
 
 			return tree_node.rebalance(root)
 
-		self._root = _insert(self._root, name, week, day, interval)
+		self._root = _insert(self._root, name, week, day, window)
 
 	def find_by_id(self, id: int) -> tree_node:
 
@@ -60,19 +60,19 @@ class tree:
 		self.delete(node.week, node.day, node.interval)
 		return True, node_str
 
-	def delete(self, week: Week, day: Day, interval: interval) -> None:
+	def delete(self, week: Week, day: Day, window: interval) -> None:
 		
-		def _delete(root: tree_node | None, week: Week, day: Day, interval: interval) -> tree_node:
+		def _delete(root: tree_node | None, week: Week, day: Day, window: interval) -> tree_node:
 			if root is None:
 				raise LookupError("reservation not found.")
 
-			comparison_result = root.compare(week, day, interval)
+			comparison_result = root.compare(week, day, window)
 			if comparison_result == tree_node.comparison_result.OVERLAP:
 				raise LookupError("reservation not found.")
 			elif comparison_result == tree_node.comparison_result.BEFORE:
-				root.left = self._delete(root.left, week, day, interval)
+				root.left = self._delete(root.left, week, day, window)
 			elif comparison_result == tree_node.comparison_result.AFTER:
-				root.right = self._delete(root.right, week, day, interval)
+				root.right = self._delete(root.right, week, day, window)
 			elif comparison_result == tree_node.comparison_result.SAME:
 				if root.left in None and root.right is None:
 					return None
@@ -94,7 +94,7 @@ class tree:
 			root.left, smallest = tree._get_remove_min_node(root.left)
 			return tree_node.rebalance(root), smallest
 
-		self._root = _delete(self._root, week, day, interval)
+		self._root = _delete(self._root, week, day, window)
 
 	def get_nodes(self) -> list[tree_node]:
 		nodes = []

@@ -33,21 +33,21 @@ class container:
 		for room_name in self._trees:
 			print(room_name)
 
-	def add_reservation(self, room_name: str, name: str, week: Week, day: Day, interval: interval) -> None:
+	def add_reservation(self, room_name: str, name: str, week: Week, day: Day, window: interval) -> None:
 		self._check_room(room_name)
 
-		self._trees[room_name].insert(name, week, day, interval)
+		self._trees[room_name].insert(name, week, day, window)
 
-	def remove_reservation(self, room_name: str, week: Week, day: Day, interval: interval) -> None:
+	def remove_reservation(self, room_name: str, week: Week, day: Day, window: interval) -> None:
 		self._check_room(room_name)
 
-		self._trees[room_name].delete(week, day, interval)
+		self._trees[room_name].delete(week, day, window)
 
-	def add_reservation_weekly(self, room_name: str, name: str, day: Day, interval: interval) -> None:
+	def add_reservation_weekly(self, room_name: str, name: str, day: Day, window: interval) -> None:
 		self._check_room(room_name)
 
 		for week in Week:
-			self._trees[room_name].insert(name, week, day, interval)
+			self._trees[room_name].insert(name, week, day, window)
 
 	def remove_reservation_by_id(self, reservation_id: int) -> None:
 		for room_name, room in self._trees.items():
@@ -104,15 +104,15 @@ class container:
 		else:
 			print(f"{max_num_rooms} rooms, week {node.week.value} {node.day.name.lower()} at {node.interval.start.strftime("%H:%M")}")			
 
-	def print_conflicting_reservations(self, room_name: str, week: Week, day: Day, interval: interval) -> None:
+	def print_conflicting_reservations(self, room_name: str, week: Week, day: Day, window: interval) -> None:
 		if room_name not in self._trees:
 			print(f"room \"{room_name}\" not found.")
 
-		conflicting_nodes = self._trees[room_name].get_conflicting_nodes()
+		conflicting_nodes = self._trees[room_name].get_conflicting_nodes(week, day, window)
 
 		if not conflicting_nodes:
 			print("no conflicting reservations found.")
 		else:
 			print("conflicts:")
 			for conflicting_node in conflicting_nodes:
-				print(f"\tc{str(conflicting_node)}")
+				print(f"\t{str(conflicting_node)}")
