@@ -88,6 +88,8 @@ class tree:
 
 			return tree_node.rebalance(root)
 
+		self._root = _delete(self._root, week, day, window)
+
 		def _get_remove_min_node(root: tree_node) -> tuple[tree_node, tree_node]:
 			if root.left is None:
 				return root.right, root
