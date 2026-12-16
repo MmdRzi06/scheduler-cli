@@ -29,7 +29,7 @@ class tree:
 
 		self._root = _insert(self._root, name, week, day, window)
 
-	def find_by_id(self, id: int) -> tree_node:
+	def find_by_id(self, id: int) -> tree_node | None:
 
 		def _find_by_id(root: tree_node | None, id: int) -> tree_node:
 			if root is None:
@@ -50,15 +50,15 @@ class tree:
 
 		return _find_by_id(self._root, id)
 
-	def delete_by_id(self, id: int) -> tuple[bool, str]:
+	def delete_by_id(self, id: int) -> str | None:
 		node = self.find_by_id(id)
 		if node is None:
-			return False, None
+			return None
 
 		node_str = str(node)
 
 		self.delete(node.week, node.day, node.window)
-		return True, node_str
+		return node_str
 
 	# returns all nodes with the specified name
 	def find_by_name(self, name: str) -> list[tree_node]:

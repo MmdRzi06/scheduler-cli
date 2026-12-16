@@ -48,9 +48,9 @@ def add_reservation_weekly(room_name: str, name: str, day: Day, window: interval
 
 def remove_reservation_by_id(reservation_id: int) -> None:
 	for room_name, room in _trees.items():
-		found, node_str = room.delete_by_id(reservation_id)
-		if found:
-			print(f"reservation removed successfully(room {room_name}):\n\t{node_str}")
+		node_str = room.delete_by_id(reservation_id)
+		if node_str is not None:
+			print(f"reservation removed successfully from room {room_name}):\n\t{node_str}")
 			return
 
 	raise LookupError(f"reservation with ID {id} not found.")
