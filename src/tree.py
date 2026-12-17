@@ -19,11 +19,11 @@ class tree:
 
 			comparison_result = root.compare(week, day, window)
 			if comparison_result == tree_node.comparison_result.BEFORE:
-				root.left = self._insert(root.left, name, week, day, window)
+				root.left = _insert(root.left, name, week, day, window)
 			elif comparison_result == tree_node.comparison_result.AFTER:
-				root.right = self._insert(root.right, name, week, day, window)
+				root.right = _insert(root.right, name, week, day, window)
 			else:
-				raise ValueError(f"conflict: \"{root.name}\" at [{str(root.window)}].")
+				raise ValueError(f"conflict: ID {root.id} \"{root.name}\" at [{root.window}].")
 
 			return tree_node.rebalance(root)
 
@@ -38,11 +38,11 @@ class tree:
 			if root.id == id:
 				return root
 
-			left_subtree_result = self._find_by_id(root.left, id)
+			left_subtree_result = _find_by_id(root.left, id)
 			if left_subtree_result is not None:
 				return left_subtree_result
 
-			right_subtree_result = self._find_by_id(root.right, id)
+			right_subtree_result = _find_by_id(root.right, id)
 			if right_subtree_result is not None:
 				return right_subtree_result
 
@@ -86,6 +86,12 @@ class tree:
 		return node_strs
 
 	def delete(self, week: Week, day: Day, window: interval) -> None:
+
+		def _get_remove_min_node(root: tree_node) -> tuple[tree_node, tree_node]:
+			if root.left is None:
+				return root.right, root
+			root.left, smallest = tree._get_remove_min_node(root.left)
+			return tree_node.rebalance(root), smallest
 		
 		def _delete(root: tree_node | None, week: Week, day: Day, window: interval) -> tree_node:
 			if root is None:
@@ -95,11 +101,11 @@ class tree:
 			if comparison_result == tree_node.comparison_result.OVERLAP:
 				raise LookupError("reservation not found.")
 			elif comparison_result == tree_node.comparison_result.BEFORE:
-				root.left = self._delete(root.left, week, day, window)
+				root.left = _delete(root.left, week, day, window)
 			elif comparison_result == tree_node.comparison_result.AFTER:
-				root.right = self._delete(root.right, week, day, window)
+				root.right = _delete(root.right, week, day, window)
 			elif comparison_result == tree_node.comparison_result.SAME:
-				if root.left in None and root.right is None:
+				if root.left is None and root.right is None:
 					return None
 				elif root.left is None:
 					return root.right
@@ -115,14 +121,6 @@ class tree:
 
 		self._root = _delete(self._root, week, day, window)
 
-		def _get_remove_min_node(root: tree_node) -> tuple[tree_node, tree_node]:
-			if root.left is None:
-				return root.right, root
-			root.left, smallest = tree._get_remove_min_node(root.left)
-			return tree_node.rebalance(root), smallest
-
-		self._root = _delete(self._root, week, day, window)
-
 	def get_nodes(self) -> list[tree_node]:
 		nodes = []
 
@@ -132,7 +130,7 @@ class tree:
 				nodes.append(root)
 				fill_list(root.right)
 
-		fill_list(self.root)
+		fill_list(self._root)
 		return nodes
 
 	def get_conflicting_nodes(self, week: Week, day: Day, window: interval) -> list[tree_node]:
