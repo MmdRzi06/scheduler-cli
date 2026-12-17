@@ -1,17 +1,29 @@
 from tree import tree
-from tree_node import tree_node, Week, Day
+from tree_node import Week, Day
 from interval import interval
 from min_heap import min_heap
+import json_serialization
+import file_manager
 
 _trees: dict[str, tree] = {}
 
+def save() -> None:
+	json_serialization.write_trees_to_file(file_manager.TREES_FILE_PATH, _trees)
+	json_serialization.write_id_counter_to_file(file_manager.TREE_ID_COUNTER_FILE_PATH, tree.id_counter)
+
+def load() -> None:
+	global _trees
+	_trees = json_serialization.get_trees_from_file(file_manager.TREES_FILE_PATH)
+	tree.id_counter = json_serialization.get_id_counter_from_file(file_manager.TREE_ID_COUNTER_FILE_PATH)
+
+
 def _check_room(room_name: str) -> None:
 	if room_name not in _trees:
-		raise KeyError(f"room \"{room_name}\" not found.")
+		raise LookupError(f"room \"{room_name}\" not found.")
 
 def add_room(room_name: str) -> None:
 	if room_name in _trees:
-		raise KeyError(f"room \"{room_name}\" already exists.")
+		raise LookupError(f"room \"{room_name}\" already exists.")
 	
 	_trees[room_name] = tree(room_name)
 
@@ -50,19 +62,19 @@ def find_reservation_by_id(reservation_id: int) -> None:
 	for room_name, room in _trees.items():
 		node = room.find_by_id(reservation_id)
 		if node is not None:
-			print(f"reservation found (room \"{room_name}):\n\t{node}")
+			print(f"reservation found (room \"{room_name}):\n   {node}")
 			return
 
-	raise LookupError(f"reservation with ID {id} not found.")
+	raise LookupError(f"reservation with ID {reservation_id} not found.")
 
 def remove_reservation_by_id(reservation_id: int) -> None:
 	for room_name, room in _trees.items():
 		node_str = room.delete_by_id(reservation_id)
 		if node_str is not None:
-			print(f"reservation removed successfully (room \"{room_name}\"):\n\t{node_str}")
+			print(f"reservation removed successfully (room \"{room_name}\"):\n   {node_str}")
 			return
 
-	raise LookupError(f"reservation with ID {id} not found.")
+	raise LookupError(f"reservation with ID {reservation_id} not found.")
 
 def find_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
 	if room_name is not None:
@@ -79,9 +91,9 @@ def find_reservations_by_name(reservation_name: str, room_name: str | None = Non
 			nodes = room.find_by_name(reservation_name)
 			if nodes:
 				for node in nodes:
-					print(f"\t{node}")
+					print(f"   {node}")
 			else:
-				print(f"\tno reservations found with the name \"{reservation_name}\".")
+				print(f"   no reservations found with the name \"{reservation_name}\".")
 
 def remove_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
 	if room_name is not None:
@@ -90,7 +102,7 @@ def remove_reservations_by_name(reservation_name: str, room_name: str | None = N
 		if node_strs:
 			print("removed reservations:")
 			for node_str in node_strs:
-				print(f"\t{node_str}")
+				print(f"   {node_str}")
 		else:
 			print(f"no reservations with name \"{reservation_name}\" found in room \"{room_name}\"")
 	else:
@@ -99,9 +111,9 @@ def remove_reservations_by_name(reservation_name: str, room_name: str | None = N
 			node_strs = room.delete_by_name(reservation_name)
 			if node_strs: 
 				for node_str in node_strs:
-					print(f"\t{node_str}")
+					print(f"   {node_str}")
 			else:
-				print(f"\tno reservations found with the name \"{reservation_name}\".")
+				print(f"   no reservations found with the name \"{reservation_name}\".")
 
 # room_name == None -> print all reservations.
 # room_name != None -> print only the reservations of the specified room.
@@ -116,9 +128,9 @@ def print_reservations(room_name: str | None = None) -> None:
 			nodes = room.get_nodes()
 			if nodes:
 				for node in nodes:
-					print(f"\t{node}")
+					print(f"   {node}")
 			else:
-				print("\tno reservations.")
+				print("   no reservations.")
 
 def print_peak_occupancy() -> None:
 	nodes = []
@@ -160,7 +172,7 @@ def print_conflicting_reservations(room_name: str, week: Week, day: Day, window:
 	else:
 		print("conflicts:")
 		for conflicting_node in conflicting_nodes:
-			print(f"\t{conflicting_node}")
+			print(f"   {conflicting_node}")
 
 def print_earliest_free_window(room_name: str, week: Week, day: Day, window: interval, duration_min: int) -> None:
 	_check_room(room_name)

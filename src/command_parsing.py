@@ -4,7 +4,6 @@ from interval import interval
 from datetime import datetime
 import container
 
-
 def _parse_week(value: str) -> Week:
 	try:
 		return Week(int(value))
@@ -82,13 +81,13 @@ def _remove_reservation_by_id(args) -> None:
 	container.remove_reservation_by_id(args.id)
 
 def _find_reservations_by_name(args) -> None:
-	container.find_reservations_by_name(args.reservation_name, args.room_name)
+	container.find_reservations_by_name(args.reservation_name, args.room)
 
 def _remove_reservations_by_name(args) -> None:
-	container.remove_reservations_by_name(args.reservation_name, args.room_name)
+	container.remove_reservations_by_name(args.reservation_name, args.room)
 
 def _list_reservations(args) -> None:
-	container.print_reservations(args.room_name)
+	container.print_reservations(args.room)
 
 def _print_peak(args) -> None:
 	container.print_peak_occupancy()
@@ -99,12 +98,16 @@ def _check(args) -> None:
 def _free(args) -> None:
 	container.print_earliest_free_window(args.room_name, args.week, args.day, args.window, args.duratioon)
 
-parser = argparse.ArgumentParser(
+_parser = argparse.ArgumentParser(
 	prog="scheduler",
     description="a command-line application for managing room reservations."
 )
 
-_subparsers = parser.add_subparsers(
+def run() -> None:
+	args = _parser.parse_args()
+	args.func(args)
+
+_subparsers = _parser.add_subparsers(
 	title="commands",
     prog="scheduler",
     dest="command",
@@ -198,7 +201,7 @@ _find_reservations_by_name_parser = _subparsers.add_parser(
 	help="find all reservations with the specified name."
 )
 _find_reservations_by_name_parser.add_argument("reservation_name", type=str)
-_find_reservations_by_name_parser.add_argument("--room-name", type=str)
+_find_reservations_by_name_parser.add_argument("--room", type=str)
 _find_reservations_by_name_parser.set_defaults(func=_find_reservations_by_name)
 
 _remove_reservations_by_name_parser = _subparsers.add_parser(
@@ -207,7 +210,7 @@ _remove_reservations_by_name_parser = _subparsers.add_parser(
 	help="remove all reservations with the specified name."
 )
 _remove_reservations_by_name_parser.add_argument("reservation_name", type=str)
-_remove_reservations_by_name_parser.add_argument("--room-name", type=str)
+_remove_reservations_by_name_parser.add_argument("--room", type=str)
 _remove_reservations_by_name_parser.set_defaults(func=_remove_reservations_by_name)
 
 _list_reservations_parser = _subparsers.add_parser(
@@ -215,7 +218,7 @@ _list_reservations_parser = _subparsers.add_parser(
 	description="list all reservations.",
 	help="list all reservations."
 )
-_list_reservations_parser.add_argument("--room-name", type=str)
+_list_reservations_parser.add_argument("--room", type=str)
 _list_reservations_parser.set_defaults(func=_list_reservations)
 
 _peak_parser = _subparsers.add_parser(

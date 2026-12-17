@@ -1,6 +1,7 @@
 from interval import interval
 from tree_node import tree_node, Week, Day
 from tree import tree
+from pathlib import Path
 import json
 
 def _interval_to_dict(interval: interval):
@@ -27,8 +28,8 @@ def _tree_node_to_dict(node):
 		"name": node.name,
 		"week": node.week.value,
 		"day":node.day.value,
-		"interval":_interval_to_dict(node.interval),
-		"height":node.height,
+		"window":_interval_to_dict(node.window),
+		"height":node._height,
 		"left":_tree_node_to_dict(node.left),
 		"right":_tree_node_to_dict(node.right),
 	}
@@ -41,14 +42,14 @@ def _dict_to_tree_node(data: dict) -> tree_node:
 	name = data["name"]
 	week = Week(data["week"])
 	day = Day(data["day"])
-	interval = _dict_to_interval(data["interval"])
+	window = _dict_to_interval(data["window"])
 	
-	node = tree_node( id, name, week, day, interval)
+	node = tree_node( id, name, week, day, window)
 
 	node.left = _dict_to_tree_node(data["left"])
 	node.right = _dict_to_tree_node(data["right"])
 
-	node.height = data["height"]
+	node._height = data["height"]
 
 	return node
 
@@ -63,16 +64,31 @@ def _dict_to_tree(data: dict) -> tree:
 	t._root = _dict_to_tree_node(data["root"])
 	return t
 
-def save_trees(trees: dict, filepath) -> None:
-	with open(filepath, "w") as file:
+def write_trees_to_file(filepath: Path, trees: dict) -> None:
+	with filepath.open("w") as file:
 		json.dump(trees, file, default=_tree_to_dict, indent=4)
 		
-def load_trees(filename) -> dict:
-	with open(filename, "r") as file:
-		data = json.load(file)
+def get_trees_from_file(filepath: Path) -> dict:
+	with filepath.open("r") as file:
+		content = file.read().strip()
+
+		if not content:
+			return {}
+
+		data = json.loads(content)
 
 	trees = {}
 	for key, value in data.items():
 		trees[key] = _dict_to_tree(value)
 
 	return trees
+
+def write_id_counter_to_file(filepath: Path, id_counter: int) -> None:
+	filepath.write_text(str(id_counter))
+
+def get_id_counter_from_file(filepath: Path) -> int:
+	data = filepath.read_text()
+	if data:
+		return int(data)
+	else:
+		return 0
