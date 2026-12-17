@@ -27,7 +27,7 @@ class interval:
 			return self.comparison_result.BEFORE
 		elif self._start == other._start and self._end == other._end:
 			return self.comparison_result.SAME
-		elif self._end < other._start:
+		elif self._end <= other._start:
 			return self.comparison_result.AFTER
 		else:
 			return self.comparison_result.OVERLAP
