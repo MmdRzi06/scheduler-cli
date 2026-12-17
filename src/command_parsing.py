@@ -96,7 +96,7 @@ def _check(args) -> None:
 	container.print_conflicting_reservations(args.room_name, args.week, args.day, args.time_window)
 
 def _free(args) -> None:
-	container.print_earliest_free_window(args.room_name, args.week, args.day, args.window, args.duratioon)
+	container.print_earliest_free_window(args.room_name, args.week, args.day, args.time_window, args.duration)
 
 _parser = argparse.ArgumentParser(
 	prog="scheduler",
