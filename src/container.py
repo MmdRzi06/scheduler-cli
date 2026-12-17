@@ -66,6 +66,7 @@ def remove_reservation_by_id(reservation_id: int) -> None:
 
 def find_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
 	if room_name is not None:
+		_check_room(room_name)
 		nodes = _trees[room_name].find_by_name(reservation_name)
 		if nodes:
 			for node in nodes:
@@ -84,6 +85,7 @@ def find_reservations_by_name(reservation_name: str, room_name: str | None = Non
 
 def remove_reservations_by_name(reservation_name: str, room_name: str | None = None) -> None:
 	if room_name is not None:
+		_check_room(room_name)
 		node_strs = _trees[room_name].delete_by_name(reservation_name)
 		if node_strs:
 			print("removed reservations:")
