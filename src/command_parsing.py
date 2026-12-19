@@ -159,7 +159,7 @@ _add_reservation_parser.set_defaults(func=_add_reservation)
 
 _remove_reservation_parser = _subparsers.add_parser(
 	name="remove",
-	description="remove a resrvation from a room.",
+	description="remove a reservation from a room.",
 	help="remove a reservation from a room."
 )
 _remove_reservation_parser.add_argument("room_name", type=str)
@@ -170,7 +170,7 @@ _remove_reservation_parser.set_defaults(func=_remove_reservation)
 
 _add_reservation_weekly_parser = _subparsers.add_parser(
 	name="add-weekly",
-	description="add a reservation on every week..",
+	description="add a reservation on every week.",
 	help="add a reservation on every week."
 )
 _add_reservation_weekly_parser.add_argument("room_name", type=str)
