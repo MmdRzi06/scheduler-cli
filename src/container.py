@@ -7,14 +7,15 @@ import file_manager
 
 _trees: dict[str, tree] = {}
 
-def save() -> None:
-	json_serialization.write_trees_to_file(file_manager.TREES_FILE_PATH, _trees)
-	json_serialization.write_id_counter_to_file(file_manager.TREE_ID_COUNTER_FILE_PATH, tree.id_counter)
-
 def load() -> None:
 	global _trees
 	_trees = json_serialization.get_trees_from_file(file_manager.TREES_FILE_PATH)
 	tree.id_counter = json_serialization.get_id_counter_from_file(file_manager.TREE_ID_COUNTER_FILE_PATH)
+
+def _save() -> None:
+	json_serialization.write_trees_to_file(file_manager.TREES_FILE_PATH, _trees)
+	json_serialization.write_id_counter_to_file(file_manager.TREE_ID_COUNTER_FILE_PATH, tree.id_counter)
+
 
 
 def _check_room(room_name: str) -> None:
@@ -27,10 +28,14 @@ def add_room(room_name: str) -> None:
 	
 	_trees[room_name] = tree(room_name)
 
+	_save()
+
 def remove_room(room_name: str) -> None:
 	_check_room(room_name)
 
 	del _trees[room_name]
+
+	_save()
 
 def find_room(room_name: str) -> None:
 	if room_name in _trees:
@@ -47,16 +52,22 @@ def add_reservation(room_name: str, name: str, week: Week, day: Day, window: int
 
 	_trees[room_name].insert(name, week, day, window)
 
+	_save()
+
 def remove_reservation(room_name: str, week: Week, day: Day, window: interval) -> None:
 	_check_room(room_name)
 
 	_trees[room_name].delete(week, day, window)
+
+	_save()
 
 def add_reservation_weekly(room_name: str, name: str, day: Day, window: interval) -> None:
 	_check_room(room_name)
 
 	for week in Week:
 		_trees[room_name].insert(name, week, day, window)
+
+	_save()
 
 def find_reservation_by_id(reservation_id: int) -> None:
 	for room_name, room in _trees.items():
@@ -72,6 +83,7 @@ def remove_reservation_by_id(reservation_id: int) -> None:
 		node_str = room.delete_by_id(reservation_id)
 		if node_str is not None:
 			print(f"reservation removed successfully (room \"{room_name}\"):\n   {node_str}")
+			_save()
 			return
 
 	raise LookupError(f"reservation with ID {reservation_id} not found.")
@@ -114,6 +126,8 @@ def remove_reservations_by_name(reservation_name: str, room_name: str | None = N
 					print(f"   {node_str}")
 			else:
 				print(f"   no reservations found with the name \"{reservation_name}\".")
+
+	_save()
 
 # room_name == None -> print all reservations.
 # room_name != None -> print only the reservations of the specified room.
