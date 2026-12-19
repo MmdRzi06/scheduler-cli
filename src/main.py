@@ -1,7 +1,6 @@
 import file_manager
 import command_parsing
 import container
-import argparse
 
 def main():
 	file_manager.initialize()
