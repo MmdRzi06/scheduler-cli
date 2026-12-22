@@ -63,17 +63,17 @@ class tree_node:
 				return self.comparison_result.OVERLAP
 
 	@staticmethod
-	def _height(node: tree_node | None) -> int:
+	def _get_height(node: tree_node | None) -> int:
 		if node is None:
 			return 0
 		return node._height
 
 	
 	def _update_height(self) -> None:
-		self._height = 1 + max(tree_node._height(self.left), tree_node._height(self.right))
+		self._height = 1 + max(tree_node._get_height(self.left), tree_node._get_height(self.right))
 
 	def _balance_factor(self) -> int:
-		return tree_node._height(self.left) - tree_node._height(self.right)
+		return tree_node._get_height(self.left) - tree_node._get_height(self.right)
 	
 	@staticmethod
 	def _rotate_node_left(node: tree_node) -> tree_node:
